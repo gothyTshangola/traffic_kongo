@@ -1,0 +1,88 @@
+[
+  {
+    "rule_id": "RULE_01",
+    "name": "Red Light Violation",
+    "description": "Vehicle crosses stop line while traffic signal is red.",
+    "applies_to": ["car", "bus", "truck", "motorcycle"],
+    "conditions": {
+      "all": [
+        { "fact": "traffic_signal.state", "operator": "equals", "value": "red" },
+        { "fact": "object.crossed_stop_line", "operator": "equals", "value": true },
+        { "fact": "object.entry_time", "operator": "after", "value": "traffic_signal.red_start_time" }
+      ]
+    },
+    "parameters": {
+      "grace_period_ms": 500
+    },
+    "severity": "high",
+    "evidence_requirements": [
+      "pre_crossing_frame",
+      "crossing_frame",
+      "signal_state_frame"
+    ]
+  },
+
+  {
+    "rule_id": "RULE_02",
+    "name": "Speeding",
+    "description": "Vehicle exceeds the maximum allowed speed for the road segment.",
+    "applies_to": ["car", "bus", "truck", "motorcycle"],
+    "conditions": {
+      "all": [
+        { "fact": "object.speed_kmh", "operator": "greater_than", "value": "road.speed_limit_kmh" }
+      ]
+    },
+    "parameters": {
+      "tolerance_kmh": 5,
+      "minimum_duration_ms": 1000
+    },
+    "severity": "medium",
+    "evidence_requirements": [
+      "speed_estimation_log",
+      "trajectory_segment",
+      "calibration_metadata"
+    ]
+  },
+
+  {
+    "rule_id": "RULE_03",
+    "name": "Unauthorized Lane Usage",
+    "description": "Vehicle enters a restricted or dedicated lane.",
+    "applies_to": ["car", "truck"],
+    "conditions": {
+      "all": [
+        { "fact": "object.lane_id", "operator": "equals", "value": "BUS_LANE" },
+        { "fact": "object.class", "operator": "not_equals", "value": "bus" }
+      ]
+    },
+    "parameters": {
+      "minimum_occupancy_time_ms": 2000
+    },
+    "severity": "medium",
+    "evidence_requirements": [
+      "lane_map_reference",
+      "trajectory_overlay_frame"
+    ]
+  },
+
+  {
+    "rule_id": "RULE_04",
+    "name": "Illegal U-Turn",
+    "description": "Vehicle performs a U-turn in a restricted zone.",
+    "applies_to": ["car", "bus", "truck", "motorcycle"],
+    "conditions": {
+      "all": [
+        { "fact": "object.turn_angle_deg", "operator": "greater_than", "value": 150 },
+        { "fact": "zone.type", "operator": "equals", "value": "NO_U_TURN_ZONE" }
+      ]
+    },
+    "parameters": {
+      "angle_threshold_deg": 150
+    },
+    "severity": "medium",
+    "evidence_requirements": [
+      "trajectory_curve_segment",
+      "zone_annotation_frame"
+    ]
+  }
+]
